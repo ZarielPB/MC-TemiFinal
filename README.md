@@ -18,5 +18,3 @@ python3 -m venv .venv
 .venv/bin/python src/05_verificar_js.py  # JavaScript == Python (requiere node)
 .venv/bin/python src/07_monitoreo.py     # indicador de monitoreo
 ```
-
-`exposicion/guion.md` contiene el guion de la exposición.
