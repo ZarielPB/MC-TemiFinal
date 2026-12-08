@@ -69,8 +69,8 @@
     paginas_admin: [0, 30, true], tasa_rebote: [0, 20], tasa_salida: [0, 20],
   };
   const NOMBRES = {
-    valor_pagina: "El valor de página", paginas_producto: "Las páginas de producto", duracion_producto: "El tiempo",
-    paginas_admin: "Las páginas administrativas", tasa_rebote: "La tasa de rebote", tasa_salida: "La tasa de salida",
+    valor_pagina: "El valor de página debe", paginas_producto: "Las páginas de producto deben", duracion_producto: "El tiempo debe",
+    paginas_admin: "Las páginas administrativas deben", tasa_rebote: "La tasa de rebote debe", tasa_salida: "La tasa de salida debe",
   };
   // Tasa real de compra por banda en las 2.441 sesiones de prueba (fase 4).
   const TASA_BANDA = { baja: "4,7", media: "48,1", alta: "78,6" };
@@ -140,19 +140,37 @@
 
   const campos = (n) => form.elements[n];
   const poner = (v) => {
-    Object.entries(v).forEach(([k, x]) => { const c = campos(k); if (c.type === "checkbox") c.checked = x; else c.value = x; });
+    Object.entries(v).forEach(([k, x]) => { const c = campos(k); if (c.type === "checkbox") c.checked = x; else c.value = String(x).replace(".", ","); });
   };
+
+  // Solo dígitos y un separador decimal (punto o coma): sin letras, signos ni notación científica.
+  const SOLO = (entero) => (entero ? "Solo se permiten números enteros (por ejemplo 12)." : "Solo se permiten números (por ejemplo 12 o 12,5).");
+  const limpiar = (c, entero) => {
+    if (entero) return c.value.split(/[.,]/)[0].replace(/\D/g, ""); // un decimal se descarta, no se junta con el entero
+    const t = c.value.replace(/[^\d.,]/g, ""), s = t.search(/[.,]/);
+    return s >= 0 ? t.slice(0, s + 1) + t.slice(s + 1).replace(/[.,]/g, "") : t;
+  };
+  const decir = (c, msg) => {
+    c.setAttribute("aria-invalid", msg ? "true" : "false");
+    c.closest(".campo").querySelector(".error").textContent = msg;
+  };
+  Object.entries(LIMITES).forEach(([k, [, , entero]]) => {
+    const c = campos(k), er = c.closest(".campo").querySelector(".error");
+    er.id = k + "-error"; c.setAttribute("aria-describedby", er.id);
+    c.addEventListener("input", () => {
+      const t = limpiar(c, entero);
+      if (t !== c.value) { c.value = t; decir(c, SOLO(entero)); } else decir(c, "");
+    });
+  });
 
   const leer = () => {
     const e = {}; let ok = true;
-    form.querySelectorAll(".error").forEach((m) => (m.textContent = ""));
     Object.entries(LIMITES).forEach(([k, [min, max, entero]]) => {
-      const c = campos(k), x = c.value.trim() === "" ? NaN : Number(c.value);
-      const msg = Number.isNaN(x) ? "Escribe un número."
-        : x < min || x > max ? `${NOMBRES[k]} debe estar entre ${min} y ${max}.`
-        : entero && !Number.isInteger(x) ? "Debe ser un número entero." : "";
-      c.setAttribute("aria-invalid", msg ? "true" : "false");
-      c.closest(".campo").querySelector(".error").textContent = msg;
+      const c = campos(k), t = c.value.trim().replace(",", ".");
+      const x = (entero ? /^\d+$/ : /^\d+(\.\d+)?$/).test(t) ? Number(t) : NaN;
+      const msg = Number.isNaN(x) ? (entero ? "Escribe un número entero, por ejemplo 12." : "Escribe un número, por ejemplo 12 o 12,5.")
+        : x < min || x > max ? `${NOMBRES[k]} estar entre ${min} y ${max}.` : "";
+      decir(c, msg);
       if (msg) ok = false;
       e[k] = k.startsWith("tasa_") ? x / 100 : x;
     });
@@ -202,11 +220,13 @@
     if (e) mostrar(e);
   }));
 
-  $$(".chips button").forEach((b) => b.addEventListener("click", () => { campos("valor_pagina").value = b.dataset.v; marcarViejo(); }));
+  const salirDeCaso = () => { $$(".caso").forEach((x) => x.classList.remove("activo")); $("#casoInfo").innerHTML = ""; };
+  $$(".chips button").forEach((b) => b.addEventListener("click", () => { campos("valor_pagina").value = b.dataset.v; decir(campos("valor_pagina"), ""); salirDeCaso(); marcarViejo(); }));
   const marcarViejo = () => {
     $("#respuesta").classList.add("viejo");
     $$(".chips button").forEach((b) => b.classList.toggle("activo", b.dataset.v === campos("valor_pagina").value));
   };
-  form.addEventListener("input", marcarViejo);
+  form.addEventListener("input", () => { salirDeCaso(); marcarViejo(); });
+  form.addEventListener("change", () => { salirDeCaso(); marcarViejo(); });
   marcarViejo();
 })();

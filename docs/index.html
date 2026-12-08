@@ -6,6 +6,10 @@
 <title>Intención de compra en línea · Proyecto final TEMI I</title>
 <meta name="description" content="Modelo de Machine Learning que estima la probabilidad de compra de un visitante de una tienda en línea para decidir a quién ofrecer un cupón. Proyecto final CRISP-ML(Q).">
 <meta name="theme-color" content="#fbf5ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23a4502c'/%3E%3Cpath d='M9 17l5 5 9-11' fill='none' stroke='%23fbf5ec' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="Intención de compra en línea · Proyecto final TEMI I">
+<meta property="og:description" content="Modelo de Machine Learning que estima la probabilidad de compra de un visitante y recomienda la acción comercial.">
+<meta property="og:type" content="website">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
@@ -298,6 +302,8 @@
     <ul class="lista reveal">
       <li>La prueba tiene solo 382 compras, por eso los intervalos son amplios.</li>
       <li>El modelo no vio enero ni abril, y no se evaluó con datos de otro año.</li>
+      <li><code>valor_pagina</code> lo calcula Google Analytics, y UCI no aclara si la propia compra de esa sesión influye en la cifra. Si lo hiciera, el rendimiento real sería menor que el medido.</li>
+      <li>El modelo predice quién compra, no si el cupón cambia la decisión: que el cupón ayude a la banda media es una hipótesis que habría que comprobar con una prueba A/B.</li>
       <li>El 24 % de las compras (93 de 382) no se detecta, y 4 de cada 10 sesiones marcadas como «probable compra» no compran.</li>
     </ul>
 
@@ -316,6 +322,7 @@
       <div><h2>Probar el modelo</h2>
       <p><b>Fase 5 de CRISP-ML(Q): despliegue.</b> Ingresa los datos de una sesión y el modelo entrenado responderá con su probabilidad de compra y la acción recomendada.</p></div>
     </div>
+    <noscript><p class="nota">Esta sección necesita JavaScript: el modelo se ejecuta en tu navegador.</p></noscript>
     <div class="casos reveal" role="group" aria-label="Casos de prueba">
       <span class="casos-et">Casos de prueba</span>
       <button type="button" class="caso" data-caso="0">Caso 1 · Sin páginas de valor</button>
@@ -336,7 +343,7 @@
             <button type="button" data-v="17">Varias</button>
             <button type="button" data-v="60">Muchas</button>
           </div>
-          <input id="valor_pagina" name="valor_pagina" type="number" inputmode="decimal" min="0" max="400" step="any" value="0">
+          <input id="valor_pagina" name="valor_pagina" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" value="0">
           <small>Cuánto «vale» lo que vio el visitante: mide si las páginas que visitó son de las que visitan quienes terminan comprando. Elige un ejemplo (ninguna, algunas, varias o muchas páginas de ese tipo) o escribe el valor exacto.</small>
           <em class="error" aria-live="polite"></em>
         </div>
@@ -344,13 +351,13 @@
         <div class="fila">
           <div class="campo">
             <label for="paginas_producto">Páginas de producto vistas</label>
-            <input id="paginas_producto" name="paginas_producto" type="number" inputmode="numeric" min="0" max="800" step="1" value="18">
+            <input id="paginas_producto" name="paginas_producto" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="9" value="18">
             <small>Una sesión típica ve unas 18.</small>
             <em class="error" aria-live="polite"></em>
           </div>
           <div class="campo">
             <label for="duracion_producto">Tiempo en páginas de producto</label>
-            <input id="duracion_producto" name="duracion_producto" type="number" inputmode="decimal" min="0" max="70000" step="any" value="600">
+            <input id="duracion_producto" name="duracion_producto" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" value="600">
             <small>En la unidad del dataset (probablemente segundos).</small>
             <em class="error" aria-live="polite"></em>
           </div>
@@ -359,7 +366,7 @@
         <div class="fila">
           <div class="campo">
             <label for="paginas_admin">Páginas administrativas vistas</label>
-            <input id="paginas_admin" name="paginas_admin" type="number" inputmode="numeric" min="0" max="30" step="1" value="1">
+            <input id="paginas_admin" name="paginas_admin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="9" value="1">
             <small>Cuenta, perfil, pedidos.</small>
             <em class="error" aria-live="polite"></em>
           </div>
@@ -377,13 +384,13 @@
         <div class="fila">
           <div class="campo">
             <label for="tasa_rebote">Tasa de rebote (%)</label>
-            <input id="tasa_rebote" name="tasa_rebote" type="number" inputmode="decimal" min="0" max="20" step="any" value="0.3">
+            <input id="tasa_rebote" name="tasa_rebote" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" value="0,3">
             <small>De 0 a 20. Páginas por las que entró y salió sin hacer nada más.</small>
             <em class="error" aria-live="polite"></em>
           </div>
           <div class="campo">
             <label for="tasa_salida">Tasa de salida (%)</label>
-            <input id="tasa_salida" name="tasa_salida" type="number" inputmode="decimal" min="0" max="20" step="any" value="2.5">
+            <input id="tasa_salida" name="tasa_salida" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" value="2,5">
             <small>De 0 a 20. Páginas que fueron la última de una visita.</small>
             <em class="error" aria-live="polite"></em>
           </div>
@@ -413,7 +420,7 @@
         <div class="tarjeta reveal" id="respuesta" style="--d:.1s">
           <h3><span class="paso">2</span> Respuesta del modelo</h3>
           <div class="vacio" id="vacio">Elige un caso de prueba o completa el formulario y pulsa <strong>Calcular</strong>.</div>
-          <div class="salida" id="salida" hidden>
+          <div class="salida" id="salida" aria-live="polite" hidden>
             <div class="prob"><b id="probNum">0 %</b><span>probabilidad de compra</span></div>
             <div class="escala" aria-hidden="true">
               <div class="zonas"><i class="z-baja"></i><i class="z-media"></i><i class="z-alta"></i></div>
