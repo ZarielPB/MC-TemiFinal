@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intención de compra en línea · Proyecto final TEMI I</title>
 <meta name="description" content="Modelo de Machine Learning que estima la probabilidad de compra de un visitante de una tienda en línea para decidir a quién ofrecer un cupón. Proyecto final CRISP-ML(Q).">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fbf5ec">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -32,47 +33,46 @@
 <main>
 <!-- ============ INICIO ============ -->
 <section class="hero" id="inicio">
-  <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
   <div class="hero-int">
-    <div class="reveal">
-      <span class="etiqueta">Tecnologías Emergentes I · Proyecto final · CRISP-ML(Q)</span>
-      <h1>¿Quién va a <em>comprar</em> y a quién vale la pena darle un cupón?</h1>
-      <p class="lead">Un modelo de Machine Learning que, mientras un visitante navega en una tienda en línea, estima su probabilidad de compra y recomienda la acción comercial adecuada.</p>
+    <div>
+      <h1><span class="w"><span style="--i:0">¿Quién</span></span> <span class="w"><span style="--i:1">va</span></span> <span class="w"><span style="--i:2">a</span></span> <span class="w"><span style="--i:3"><em>comprar</em></span></span> <span class="w"><span style="--i:4">y</span></span> <span class="w"><span style="--i:5">a</span></span> <span class="w"><span style="--i:6">quién</span></span> <span class="w"><span style="--i:7">vale</span></span> <span class="w"><span style="--i:8">la</span></span> <span class="w"><span style="--i:9">pena</span></span> <span class="w"><span style="--i:10">darle</span></span> <span class="w"><span style="--i:11">un</span></span> <span class="w"><span style="--i:12">cupón?</span></span></h1>
+      <p class="lead">Un modelo de Machine Learning que, mientras un visitante navega en una tienda en línea, estima su probabilidad de compra y recomienda qué hacer con él.</p>
       <div class="equipo" aria-label="Integrantes">
         <span class="chip"><i>R</i>Rassiel Poma Baqueata</span>
         <span class="chip"><i>J</i>Jeysi Mishel Sinani Quispe</span>
       </div>
-      <a class="boton" href="#probar">Probar el modelo <span class="flecha">→</span></a>
+      <a class="boton" href="#probar">Probar el modelo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
-    <aside class="tarjeta-hero reveal" style="--d:.15s">
-      <h2>El proyecto en tres cifras</h2>
-      <div class="kpis">
-        <div class="kpi"><b data-count="12205" data-final="12.205">12.205</b><span>sesiones de navegación<br>analizadas</span></div>
-        <div class="kpi"><b data-count="9" data-final="9">9</b><span>variables que usa<br>el modelo</span></div>
-        <div class="kpi"><b data-count="75.7" data-dec="1" data-final="75,7 %">75,7 %</b><span>de las compras<br>detectadas en la prueba</span></div>
-      </div>
+    <aside class="demo" id="demo" aria-label="Ejemplo de funcionamiento con sesiones reales">
+      <div class="demo-cab"><strong>Una sesión, una decisión</strong><div class="puntos" role="group" aria-label="Elegir ejemplo"><button type="button" aria-label="Ejemplo 1"></button><button type="button" aria-label="Ejemplo 2"></button><button type="button" aria-label="Ejemplo 3"></button></div></div>
+      <dl class="sesion" id="dSesion"></dl>
+      <div class="demo-prob"><b id="dProb">0 %</b><span>de probabilidad de compra</span></div>
+      <div class="escala" aria-hidden="true"><div class="zonas"><i class="z-baja"></i><i class="z-media"></i><i class="z-alta"></i></div><div class="mov" id="dPin"></div></div>
+      <div class="demo-reco" id="dReco" aria-live="polite"><b></b><span></span></div>
+      <a class="boton" href="#probar">Probar con mis datos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <p class="demo-sub">Sesiones reales del conjunto de prueba, calculadas con el modelo entrenado.</p>
     </aside>
   </div>
-  <nav class="fases" aria-label="Fases de CRISP-ML(Q)">
-    <a class="fase-mini reveal" href="#problema" style="--d:.1s"><small>Fase 1</small><span>Comprensión del negocio y de los datos</span></a>
-    <a class="fase-mini reveal" href="#preparacion" style="--d:.17s"><small>Fase 2</small><span>Preparación de los datos</span></a>
-    <a class="fase-mini reveal" href="#modelo" style="--d:.24s"><small>Fase 3</small><span>Modelado</span></a>
-    <a class="fase-mini reveal" href="#evaluacion" style="--d:.31s"><small>Fase 4</small><span>Evaluación</span></a>
-    <a class="fase-mini reveal" href="#probar" style="--d:.38s"><small>Fase 5</small><span>Despliegue: probar el modelo</span></a>
-    <a class="fase-mini reveal" href="#monitoreo" style="--d:.45s"><small>Fase 6</small><span>Monitoreo y mantenimiento</span></a>
+  <nav class="ruta" aria-label="Fases de CRISP-ML(Q)">
+    <a href="#problema" data-n="1" style="--tono:var(--t1);--i:0">Comprensión del negocio y de los datos</a>
+    <a href="#preparacion" data-n="2" style="--tono:var(--t2);--i:1">Preparación de los datos</a>
+    <a href="#modelo" data-n="3" style="--tono:var(--t3);--i:2">Modelado</a>
+    <a href="#evaluacion" data-n="4" style="--tono:var(--t4);--i:3">Evaluación</a>
+    <a href="#probar" data-n="5" style="--tono:var(--t5);--i:4">Despliegue: probar el modelo</a>
+    <a href="#monitoreo" data-n="6" style="--tono:var(--t6);--i:5">Monitoreo y mantenimiento</a>
   </nav>
 </section>
 
 <!-- ============ FASE 1 ============ -->
-<section class="fase" id="problema">
+<section class="fase" id="problema" style="--tono:var(--t1)">
   <div class="contenedor">
     <div class="cabecera reveal">
-      <div class="num"><b>1</b> Fase 1 · Comprensión del negocio y de los datos</div>
-      <h2>Problema y datos</h2>
-      <p>Una tienda en línea recibe miles de visitas, pero solo una de cada seis termina en compra. Ofrecer un cupón a todos es caro; ofrecérselo a quien ya iba a comprar es dinero perdido.</p>
+      <span class="numeral" aria-hidden="true">1</span>
+      <div><h2>Problema y datos</h2>
+      <p><b>Fase 1 de CRISP-ML(Q): comprensión del negocio y de los datos.</b> Una tienda en línea recibe miles de visitas, pero solo una de cada seis termina en compra. Ofrecer un cupón a todos es caro; ofrecérselo a quien ya iba a comprar es dinero perdido.</p></div>
     </div>
 
-    <div class="tarjeta reveal">
+    <div class="col reveal">
       <h3>La decisión que se apoya</h3>
       <p>A qué visitantes mostrarles un cupón o envío gratis <strong>durante su sesión</strong>, según su probabilidad de compra.</p>
       <div class="tabla-wrap">
@@ -88,20 +88,15 @@
       <p style="margin:0;font-size:.92rem;color:var(--suave)">Los umbrales entre bandas (0,27 y 0,71) se fijan en la fase de evaluación.</p>
     </div>
 
-    <div class="tarjeta criterio reveal" style="margin-top:20px">
-      <small>Criterio de éxito</small>
-      Detectar al menos el <strong>70 % de las sesiones que terminan en compra</strong> (recall ≥ 70 %), con una <strong>precisión de al menos 50 %</strong>, medido con datos que no se usaron para entrenar.
+    <div class="criterio reveal">
+      <small>El criterio de éxito es</small>
+      <p>Detectar al menos el <strong>70 % de las sesiones que terminan en compra</strong> (recall ≥ 70 %), con una <strong>precisión de al menos 50 %</strong>, medido con datos que no se usaron para entrenar.</p>
     </div>
     <p class="reveal" style="color:var(--suave);font-size:.96rem">Se usa recall y precisión, no accuracy: el 84,5 % de las sesiones no compra, así que un modelo que siempre responda «no compra» tendría 84,5 % de accuracy sin detectar ninguna compra.</p>
 
-    <h3 class="reveal" style="margin:36px 0 16px">El conjunto de datos</h3>
-    <div class="rejilla r4">
-      <div class="tarjeta dato reveal"><b>12.330</b><span>sesiones (filas)</span></div>
-      <div class="tarjeta dato reveal" style="--d:.08s"><b>18</b><span>columnas: 17 variables y la etiqueta</span></div>
-      <div class="tarjeta dato reveal" style="--d:.16s"><b>15,5 %</b><span>terminó en compra (1.908)</span></div>
-      <div class="tarjeta dato reveal" style="--d:.24s"><b>0</b><span>valores faltantes</span></div>
-    </div>
-    <div class="tarjeta reveal">
+    <h3 class="reveal subtitulo">El conjunto de datos</h3>
+    <dl class="ficha reveal"><div><dd>12.330</dd><dt>sesiones (filas)</dt></div><div><dd>18</dd><dt>columnas: 17 variables y la etiqueta</dt></div><div><dd>15,5 %</dd><dt>terminó en compra (1.908)</dt></div><div><dd>0</dd><dt>valores faltantes</dt></div></dl>
+    <div class="nota reveal">
       <p><strong>Online Shoppers Purchasing Intention Dataset</strong>, del <a href="https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset" target="_blank" rel="noopener">repositorio UCI Machine Learning</a> (DOI 10.24432/C5F88Q). Creado por C. Sakar y Y. Kastro; citado en Sakar, Polat, Katircioglu y Kastro (2019), <em>Neural Computing and Applications</em>, DOI 10.1007/s00521-018-3523-0.</p>
       <p style="margin:0">Cada sesión pertenece a un usuario distinto a lo largo de un año. No hay sesiones de enero ni de abril, y hay 125 filas duplicadas (1 %).</p>
     </div>
@@ -139,7 +134,7 @@
       </div>
     </details>
 
-    <h3 class="reveal" style="margin:36px 0 16px">Lo que muestran los datos</h3>
+    <h3 class="reveal subtitulo">Lo que muestran los datos</h3>
     <figure class="reveal">
       <img src="eda.png" alt="Tres gráficos: balance de clases (84,5 % no compra), tasa de compra por mes y distribución de valor_pagina según compra" width="1890" height="546" loading="lazy">
     </figure>
@@ -157,12 +152,12 @@
 </section>
 
 <!-- ============ FASE 2 ============ -->
-<section class="fase" id="preparacion">
+<section class="fase" id="preparacion" style="--tono:var(--t2)">
   <div class="contenedor">
     <div class="cabecera reveal">
-      <div class="num"><b>2</b> Fase 2 · Preparación de los datos</div>
-      <h2>Preparación de los datos</h2>
-      <p>Los modelos solo entienden números y se confunden con escalas muy distintas. Estas siete transformaciones dejan los datos listos, cada una con su razón.</p>
+      <span class="numeral" aria-hidden="true">2</span>
+      <div><h2>Preparación de los datos</h2>
+      <p><b>Fase 2 de CRISP-ML(Q): preparación de los datos.</b> Los modelos solo entienden números y se confunden con escalas muy distintas. Estas siete transformaciones dejan los datos listos, cada una con su razón.</p></div>
     </div>
 
     <ol class="pasos">
@@ -175,10 +170,7 @@
       <li class="reveal"><div><b>División 80 % entrenamiento / 20 % prueba, estratificada (<code>random_state=42</code>)</b><span>La prueba nunca se usa para entrenar, y ambos grupos conservan la proporción de compras (15,6 %).</span></div></li>
     </ol>
 
-    <div class="rejilla r2">
-      <div class="tarjeta dato reveal"><b>9.764</b><span>filas de entrenamiento · 15,6 % de compra</span></div>
-      <div class="tarjeta dato reveal" style="--d:.1s"><b>2.441</b><span>filas de prueba · 15,6 % de compra</span></div>
-    </div>
+    <div class="reparto reveal"><div><b>9.764</b><span>filas de entrenamiento · 15,6 % de compra</span></div><div><b>2.441</b><span>filas de prueba · 15,6 % de compra</span></div></div>
     <p class="reveal" style="color:var(--suave)">Tras la codificación, las 17 variables de entrada se convierten en 73 columnas numéricas. El escalado y la codificación se <strong>ajustan únicamente con el conjunto de entrenamiento</strong> y luego se aplican a la prueba, para que no se filtre información de la prueba al entrenamiento.</p>
 
     <div class="calidad reveal">
@@ -189,18 +181,18 @@
 </section>
 
 <!-- ============ FASE 3 ============ -->
-<section class="fase" id="modelo">
+<section class="fase" id="modelo" style="--tono:var(--t3)">
   <div class="contenedor">
     <div class="cabecera reveal">
-      <div class="num"><b>3</b> Fase 3 · Modelado</div>
-      <h2>Modelo: un árbol de decisión</h2>
-      <p>Un árbol clasifica una sesión con una cadena de preguntas de sí o no («¿el valor de página es mayor que X?») hasta llegar a una hoja que indica la probabilidad de compra.</p>
+      <span class="numeral" aria-hidden="true">3</span>
+      <div><h2>Modelo: un árbol de decisión</h2>
+      <p><b>Fase 3 de CRISP-ML(Q): modelado.</b> Un árbol clasifica una sesión con una cadena de preguntas de sí o no («¿el valor de página es mayor que X?») hasta llegar a una hoja que indica la probabilidad de compra.</p></div>
     </div>
 
-    <div class="rejilla r3">
-      <div class="tarjeta reveal"><h3>Es el problema correcto</h3><p style="margin:0">Clasificación supervisada con etiqueta conocida (<code>compra</code>); el árbol maneja bien variables numéricas y categóricas mezcladas.</p></div>
-      <div class="tarjeta reveal" style="--d:.1s"><h3>Se puede explicar</h3><p style="margin:0">Quien decide puede ver por qué una sesión recibe una probabilidad alta. Para una recomendación comercial, eso importa más que una décima de precisión.</p></div>
-      <div class="tarjeta reveal" style="--d:.2s"><h3>Es liviano</h3><p style="margin:0">Con 16 hojas se ejecuta directamente en el navegador, sin servidor. Rinde igual que modelos más complejos.</p></div>
+    <div class="columnas">
+      <div class="col reveal"><h3>Es el problema correcto</h3><p style="margin:0">Clasificación supervisada con etiqueta conocida (<code>compra</code>); el árbol maneja bien variables numéricas y categóricas mezcladas.</p></div>
+      <div class="col reveal" style="--d:.1s"><h3>Se puede explicar</h3><p style="margin:0">Quien decide puede ver por qué una sesión recibe una probabilidad alta. Para una recomendación comercial, eso importa más que una décima de precisión.</p></div>
+      <div class="col reveal" style="--d:.2s"><h3>Es liviano</h3><p style="margin:0">Con 16 hojas se ejecuta directamente en el navegador, sin servidor. Rinde igual que modelos más complejos.</p></div>
     </div>
 
     <h3 class="reveal" style="margin:36px 0 8px">Cómo se eligió</h3>
@@ -213,7 +205,7 @@
           <tr><td>Árbol de decisión</td><td>17</td><td>0,919</td><td>0,836</td></tr>
           <tr><td>Bosque aleatorio</td><td>17</td><td>0,917</td><td>0,856</td></tr>
           <tr><td>Regresión logística</td><td>9</td><td>0,900</td><td>0,763</td></tr>
-          <tr class="elegido"><td>Árbol de decisión ✓</td><td>9</td><td>0,920</td><td>0,852</td></tr>
+          <tr class="elegido"><td>Árbol de decisión <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td>9</td><td>0,920</td><td>0,852</td></tr>
           <tr><td>Bosque aleatorio</td><td>9</td><td>0,930</td><td>0,863</td></tr>
         </tbody>
       </table>
@@ -224,13 +216,13 @@
       <li>La regresión logística es la más débil, probablemente porque la relación entre las variables y la compra no es lineal (explicación probable, no comprobada).</li>
     </ul>
 
-    <div class="rejilla r2">
-      <div class="tarjeta reveal">
+    <div class="columnas d2">
+      <div class="col reveal">
         <h3>Variables de entrada (9)</h3>
         <p style="margin:0"><code>valor_pagina</code>, <code>paginas_producto</code>, <code>duracion_producto</code>, <code>paginas_admin</code>, <code>tasa_rebote</code>, <code>tasa_salida</code>, <code>mes</code>, <code>tipo_visitante</code>, <code>fin_de_semana</code>.</p>
         <p style="margin:12px 0 0;color:var(--suave);font-size:.92rem">Se descartaron las otras 8. Al quitarlas en conjunto el rendimiento no empeoró; no se probó su efecto una por una.</p>
       </div>
-      <div class="tarjeta reveal" style="--d:.1s">
+      <div class="col reveal" style="--d:.1s">
         <h3>Parámetros principales</h3>
         <div class="tabla-wrap" style="margin:0">
           <table>
@@ -259,26 +251,29 @@
 </section>
 
 <!-- ============ FASE 4 ============ -->
-<section class="fase" id="evaluacion">
+<section class="fase" id="evaluacion" style="--tono:var(--t4)">
   <div class="contenedor">
     <div class="cabecera reveal">
-      <div class="num"><b>4</b> Fase 4 · Evaluación</div>
-      <h2>Evaluación</h2>
-      <p>El modelo se midió con <strong>2.441 sesiones que no se usaron para entrenar ni para elegir el algoritmo</strong> (382 terminaron en compra).</p>
+      <span class="numeral" aria-hidden="true">4</span>
+      <div><h2>Evaluación</h2>
+      <p><b>Fase 4 de CRISP-ML(Q): evaluación.</b> El modelo se midió con <strong>2.441 sesiones que no se usaron para entrenar ni para elegir el algoritmo</strong> (382 terminaron en compra).</p></div>
     </div>
 
-    <div class="veredicto reveal">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
-      <div><b>El criterio de éxito se cumple</b>Se pedía recall ≥ 70 % y precisión ≥ 50 %; se obtuvo 75,7 % y 60,0 %. El límite inferior del intervalo de recall (71,4 %) también supera el 70 %, aunque con poco margen.</div>
+    <div class="resultado reveal">
+      <p class="veredicto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>El criterio de éxito se cumple.</p>
+      <p class="sutil">Se pedía recall ≥ 70 % y precisión ≥ 50 %. Cada barra muestra el valor medido (punto) y su intervalo de confianza del 95 % contra el mínimo exigido (línea punteada). Escala en %.</p>
+      <div class="metricas">
+        <div class="metrica" style="--tono:var(--t4)"><b>Recall<small>métrica principal</small></b>
+          <div class="carril"><i class="crit" style="--c:50%"><span>mínimo 70 %</span></i><i class="ic" style="--a:52.3%;--w:14.4%"></i><i class="pt" style="--v:59.5%"></i></div>
+          <span><strong>75,7 %</strong><br>IC 95 %: 71,4 a 80,0</span></div>
+        <div class="metrica" style="--tono:var(--t2)"><b>Precisión</b>
+          <div class="carril"><i class="crit" style="--c:16.7%"><span>mínimo 50 %</span></i><i class="ic" style="--a:26.5%;--w:14.3%"></i><i class="pt" style="--v:33.3%"></i></div>
+          <span><strong>60,0 %</strong><br>IC 95 %: 55,9 a 64,5</span></div>
+      </div>
+      <div class="eje" aria-hidden="true"><span></span><div><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div><span></span></div>
+      <p class="secundarias">El límite inferior del recall (71,4 %) supera el 70 %, aunque con poco margen. Otras métricas: AUC 0,922 · F1 0,669 · accuracy 88,3 %.</p>
     </div>
-
-    <div class="rejilla r4">
-      <div class="tarjeta dato reveal"><b>75,7 %</b><span>Recall (métrica principal)<br>IC 95 %: 71,4 a 80,0</span></div>
-      <div class="tarjeta dato reveal" style="--d:.08s"><b>60,0 %</b><span>Precisión<br>IC 95 %: 55,9 a 64,5</span></div>
-      <div class="tarjeta dato reveal" style="--d:.16s"><b>0,922</b><span>AUC</span></div>
-      <div class="tarjeta dato reveal" style="--d:.24s"><b>0,669</b><span>F1</span></div>
-    </div>
-    <p class="reveal" style="color:var(--suave);font-size:.94rem">Los intervalos salen de repetir 1.000 veces el cálculo con muestras al azar de la prueba (bootstrap): indican cuánto podría variar el resultado con otras sesiones.</p>
+    <p class="reveal sutil chico">Los intervalos salen de repetir 1.000 veces el cálculo con muestras al azar de la prueba (bootstrap): indican cuánto podría variar el resultado con otras sesiones.</p>
 
     <figure class="reveal">
       <img src="evaluacion.png" alt="Matriz de confusión: 1866 verdaderos negativos, 193 falsos positivos, 93 falsos negativos y 289 verdaderos positivos. Curva de precisión contra recall con el umbral elegido sobre los límites del criterio" width="1430" height="546" loading="lazy">
@@ -314,12 +309,12 @@
 </section>
 
 <!-- ============ FASE 5 ============ -->
-<section class="fase" id="probar">
+<section class="fase" id="probar" style="--tono:var(--t5)">
   <div class="contenedor">
     <div class="cabecera reveal">
-      <div class="num"><b>5</b> Fase 5 · Despliegue</div>
-      <h2>Probar el modelo</h2>
-      <p>Ingresa los datos de una sesión y el modelo entrenado responderá con su probabilidad de compra y la acción recomendada.</p>
+      <span class="numeral" aria-hidden="true">5</span>
+      <div><h2>Probar el modelo</h2>
+      <p><b>Fase 5 de CRISP-ML(Q): despliegue.</b> Ingresa los datos de una sesión y el modelo entrenado responderá con su probabilidad de compra y la acción recomendada.</p></div>
     </div>
     <div class="casos reveal" role="group" aria-label="Casos de prueba">
       <span class="casos-et">Casos de prueba</span>
@@ -411,7 +406,7 @@
           </div>
         </div>
 
-        <button class="boton" type="submit">Calcular <span class="flecha">→</span></button>
+        <button class="boton" type="submit">Calcular <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </form>
 
       <div class="resultado-col">
@@ -422,7 +417,7 @@
             <div class="prob"><b id="probNum">0 %</b><span>probabilidad de compra</span></div>
             <div class="escala" aria-hidden="true">
               <div class="zonas"><i class="z-baja"></i><i class="z-media"></i><i class="z-alta"></i></div>
-              <div class="pin" id="pin"></div>
+              <div class="mov" id="pin"></div>
               <div class="marcas"><span>0</span><span id="mCompra">27</span><span id="mAlta">71</span><span>100</span></div>
             </div>
             <p class="banda-txt"><span class="pastilla" id="bandaPastilla">Alta</span> <span id="bandaTxt"></span></p>
@@ -450,12 +445,12 @@
 </section>
 
 <!-- ============ FASE 6 ============ -->
-<section class="fase" id="monitoreo">
+<section class="fase" id="monitoreo" style="--tono:var(--t6)">
   <div class="contenedor">
     <div class="cabecera reveal">
-      <div class="num"><b>6</b> Fase 6 · Monitoreo y mantenimiento</div>
-      <h2>Monitoreo</h2>
-      <p>Qué podría cambiar en los datos con el tiempo, qué señal indicaría la necesidad de reentrenar y qué riesgo ético existe.</p>
+      <span class="numeral" aria-hidden="true">6</span>
+      <div><h2>Monitoreo</h2>
+      <p><b>Fase 6 de CRISP-ML(Q): monitoreo y mantenimiento.</b> Qué podría cambiar en los datos con el tiempo, qué señal indicaría la necesidad de reentrenar y qué riesgo ético existe.</p></div>
     </div>
     <ol class="ciclo reveal" aria-label="Ciclo de mantenimiento">
       <li><b>Registrar</b><span>cada sesión: probabilidad, acción mostrada y si compró</span></li>
@@ -465,22 +460,22 @@
       <li><b>Publicar</b><span>solo si cumple el criterio de éxito</span></li>
     </ol>
 
-    <div class="rejilla r3">
-      <div class="tarjeta reveal">
-        <h3><span class="paso">1</span> Qué podría cambiar</h3>
+    <div class="columnas">
+      <div class="col reveal">
+        <h3>Qué podría cambiar</h3>
         <ul class="lista" style="margin:0">
           <li><strong>La temporada.</strong> El modelo no vio enero ni abril, y noviembre concentra la mayoría de las compras. Un mes nuevo se comportará distinto.</li>
           <li><strong>El comportamiento de los visitantes:</strong> campañas, precios, un cambio de diseño en la tienda o más tráfico desde el celular alteran cómo se navega.</li>
           <li><strong>El significado de <code>valor_pagina</code>.</strong> Lo calcula Google Analytics; si cambia la estructura del sitio, la misma cifra deja de significar lo mismo.</li>
         </ul>
       </div>
-      <div class="tarjeta reveal" style="--d:.1s">
-        <h3><span class="paso">2</span> Señal para reentrenar</h3>
+      <div class="col reveal" style="--d:.1s">
+        <h3>Señal para reentrenar</h3>
         <p><strong>Indicador:</strong> recall mensual, es decir, el porcentaje de las compras de ese mes que el modelo habría marcado como «probable compra».</p>
         <p style="margin:0"><strong>Se reentrena si</strong> el recall mensual queda <strong>bajo 70 %</strong> (el criterio de éxito) <strong>dos meses seguidos</strong>, o bajo <strong>63 %</strong> en un solo mes.</p>
       </div>
-      <div class="tarjeta reveal" style="--d:.2s">
-        <h3><span class="paso">3</span> Riesgo ético o de mal uso</h3>
+      <div class="col reveal" style="--d:.2s">
+        <h3>Riesgo ético o de mal uso</h3>
         <ul class="lista" style="margin:0">
           <li><strong>Usarlo para cobrar más.</strong> Esta probabilidad sirve para decidir a quién dar un incentivo, no para subir el precio a quien «seguro compra».</li>
           <li><strong>Tratarlo como certeza.</strong> 4 de cada 10 sesiones marcadas como «probable compra» no compran.</li>
@@ -509,12 +504,12 @@
     </div>
     <p class="reveal" style="color:var(--suave);font-size:.94rem">Febrero no aparece: no tuvo compras en la prueba. Junio a septiembre quedan bajo 70 %, pero con solo 6 a 19 compras por mes: no son evidencia de que el modelo falle, y por eso la regla está pensada para meses con muchas más compras. El umbral de 63 % sale de restar a 70 % un margen de error típico de unos 7 puntos, el de un mes con unas 160 compras (como noviembre). Una tienda con menos compras mensuales debería medir el recall por trimestre.</p>
 
-    <div class="rejilla r2">
-      <div class="tarjeta reveal">
+    <div class="columnas d2">
+      <div class="col reveal">
         <h3>Alerta temprana</h3>
         <p style="margin:0">No requiere saber si compraron: vigilar qué proporción de las sesiones tiene <code>valor_pagina</code> mayor que 0. En el entrenamiento fue <strong>22,4 %</strong>. Si se aleja más de 10 puntos de esa cifra, conviene revisar los datos aunque el recall aún no haya bajado (umbral propuesto, no calibrado).</p>
       </div>
-      <div class="tarjeta reveal" style="--d:.1s">
+      <div class="col reveal" style="--d:.1s">
         <h3>Un detalle para medir bien</h3>
         <p style="margin:0">Quienes reciben un cupón compran más por el cupón mismo, lo que distorsiona el recall. Conviene reservar un pequeño <strong>grupo de control</strong> (por ejemplo, 5 % de las sesiones) sin ninguna oferta, y medir el indicador con él.</p>
       </div>
