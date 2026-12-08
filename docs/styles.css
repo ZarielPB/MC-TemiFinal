@@ -276,7 +276,7 @@ figcaption { margin-top: 10px; font-size: .88rem; color: var(--suave); text-alig
 .campo small { color: var(--suave); font-size: .84rem; line-height: 1.4; margin-top: 5px; }
 .error { color: #a23b30; font-size: .85rem; font-style: normal; }
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-input[type=number], select {
+input[type=text], select {
   font: 1rem var(--cuerpo); color: var(--texto); background: var(--crema); border: 1.5px solid var(--linea);
   border-radius: 12px; padding: 11px 14px; width: 100%; transition: border-color .18s, box-shadow .18s, background-color .18s;
 }
