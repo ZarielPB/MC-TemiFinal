@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intención de compra en línea · Proyecto final TEMI I</title>
+<meta name="description" content="Modelo de Machine Learning que estima la probabilidad de compra de un visitante de una tienda en línea para decidir a quién ofrecer un cupón. Proyecto final CRISP-ML(Q).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="saltar" href="#problema">Saltar al contenido</a>
+
+<header class="barra" id="barra">
+  <div class="barra-int">
+    <a class="marca" href="#inicio">Intención<span> de compra</span></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#inicio">Inicio</a>
+      <a href="#problema">Problema y datos</a>
+      <a href="#preparacion">Preparación</a>
+      <a href="#modelo">Modelo</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#probar" class="cta">Probar el modelo</a>
+      <a href="#monitoreo">Monitoreo</a>
+    </nav>
+  </div>
+  <div class="progreso" id="progreso"></div>
+</header>
+
+<main>
+<!-- ============ INICIO ============ -->
+<section class="hero" id="inicio">
+  <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
+  <div class="hero-int">
+    <div class="reveal">
+      <span class="etiqueta">Tecnologías Emergentes I · Proyecto final · CRISP-ML(Q)</span>
+      <h1>¿Quién va a <em>comprar</em> y a quién vale la pena darle un cupón?</h1>
+      <p class="lead">Un modelo de Machine Learning que, mientras un visitante navega en una tienda en línea, estima su probabilidad de compra y recomienda la acción comercial adecuada.</p>
+      <div class="equipo" aria-label="Integrantes">
+        <span class="chip"><i>R</i>Rassiel Poma Baqueata</span>
+        <span class="chip"><i>J</i>Jeysi Mishel Sinani Quispe</span>
+      </div>
+      <a class="boton" href="#probar">Probar el modelo <span class="flecha">→</span></a>
+    </div>
+    <aside class="tarjeta-hero reveal" style="--d:.15s">
+      <h2>El proyecto en tres cifras</h2>
+      <div class="kpis">
+        <div class="kpi"><b data-count="12205" data-final="12.205">12.205</b><span>sesiones de navegación<br>analizadas</span></div>
+        <div class="kpi"><b data-count="9" data-final="9">9</b><span>variables que usa<br>el modelo</span></div>
+        <div class="kpi"><b data-count="75.7" data-dec="1" data-final="75,7 %">75,7 %</b><span>de las compras<br>detectadas en la prueba</span></div>
+      </div>
+    </aside>
+  </div>
+  <nav class="fases" aria-label="Fases de CRISP-ML(Q)">
+    <a class="fase-mini reveal" href="#problema" style="--d:.1s"><small>Fase 1</small><span>Comprensión del negocio y de los datos</span></a>
+    <a class="fase-mini reveal" href="#preparacion" style="--d:.17s"><small>Fase 2</small><span>Preparación de los datos</span></a>
+    <a class="fase-mini reveal" href="#modelo" style="--d:.24s"><small>Fase 3</small><span>Modelado</span></a>
+    <a class="fase-mini reveal" href="#evaluacion" style="--d:.31s"><small>Fase 4</small><span>Evaluación</span></a>
+    <a class="fase-mini reveal" href="#probar" style="--d:.38s"><small>Fase 5</small><span>Despliegue: probar el modelo</span></a>
+    <a class="fase-mini reveal" href="#monitoreo" style="--d:.45s"><small>Fase 6</small><span>Monitoreo y mantenimiento</span></a>
+  </nav>
+</section>
+
+<!-- ============ FASE 1 ============ -->
+<section class="fase" id="problema">
+  <div class="contenedor">
+    <div class="cabecera reveal">
+      <div class="num"><b>1</b> Fase 1 · Comprensión del negocio y de los datos</div>
+      <h2>Problema y datos</h2>
+      <p>Una tienda en línea recibe miles de visitas, pero solo una de cada seis termina en compra. Ofrecer un cupón a todos es caro; ofrecérselo a quien ya iba a comprar es dinero perdido.</p>
+    </div>
+
+    <div class="tarjeta reveal">
+      <h3>La decisión que se apoya</h3>
+      <p>A qué visitantes mostrarles un cupón o envío gratis <strong>durante su sesión</strong>, según su probabilidad de compra.</p>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Probabilidad de compra</th><th>Acción recomendada</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pastilla alta">Alta</span></td><td>No dar descuento (compraría igual); facilitar el pago.</td></tr>
+            <tr><td><span class="pastilla media">Media</span></td><td>Mostrar un cupón o envío gratis.</td></tr>
+            <tr><td><span class="pastilla baja">Baja</span></td><td>No invertir en ofertas; pedir el correo para remarketing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:0;font-size:.92rem;color:var(--suave)">Los umbrales entre bandas (0,27 y 0,71) se fijan en la fase de evaluación.</p>
+    </div>
+
+    <div class="tarjeta criterio reveal" style="margin-top:20px">
+      <small>Criterio de éxito</small>
+      Detectar al menos el <strong>70 % de las sesiones que terminan en compra</strong> (recall ≥ 70 %), con una <strong>precisión de al menos 50 %</strong>, medido con datos que no se usaron para entrenar.
+    </div>
+    <p class="reveal" style="color:var(--suave);font-size:.96rem">Se usa recall y precisión, no accuracy: el 84,5 % de las sesiones no compra, así que un modelo que siempre responda «no compra» tendría 84,5 % de accuracy sin detectar ninguna compra.</p>
+
+    <h3 class="reveal" style="margin:36px 0 16px">El conjunto de datos</h3>
+    <div class="rejilla r4">
+      <div class="tarjeta dato reveal"><b>12.330</b><span>sesiones (filas)</span></div>
+      <div class="tarjeta dato reveal" style="--d:.08s"><b>18</b><span>columnas: 17 variables y la etiqueta</span></div>
+      <div class="tarjeta dato reveal" style="--d:.16s"><b>15,5 %</b><span>terminó en compra (1.908)</span></div>
+      <div class="tarjeta dato reveal" style="--d:.24s"><b>0</b><span>valores faltantes</span></div>
+    </div>
+    <div class="tarjeta reveal">
+      <p><strong>Online Shoppers Purchasing Intention Dataset</strong>, del <a href="https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset" target="_blank" rel="noopener">repositorio UCI Machine Learning</a> (DOI 10.24432/C5F88Q). Creado por C. Sakar y Y. Kastro; citado en Sakar, Polat, Katircioglu y Kastro (2019), <em>Neural Computing and Applications</em>, DOI 10.1007/s00521-018-3523-0.</p>
+      <p style="margin:0">Cada sesión pertenece a un usuario distinto a lo largo de un año. No hay sesiones de enero ni de abril, y hay 125 filas duplicadas (1 %).</p>
+    </div>
+
+    <details class="reveal" style="margin-top:20px">
+      <summary>Ver el significado de las 18 variables</summary>
+      <div class="interior">
+        <p style="color:var(--suave);font-size:.92rem">Los nombres se tradujeron al español; entre paréntesis va el original de UCI.</p>
+        <div class="tabla-wrap">
+          <table>
+            <thead><tr><th>Variable</th><th>Tipo</th><th>Significado</th></tr></thead>
+            <tbody>
+              <tr><td><code>paginas_admin</code> (Administrative)</td><td>Entero</td><td>Páginas administrativas (cuenta, perfil) visitadas en la sesión</td></tr>
+              <tr><td><code>duracion_admin</code> (Administrative_Duration)</td><td>Continua</td><td>Tiempo total en páginas administrativas</td></tr>
+              <tr><td><code>paginas_info</code> (Informational)</td><td>Entero</td><td>Páginas informativas (contacto, ayuda) visitadas</td></tr>
+              <tr><td><code>duracion_info</code> (Informational_Duration)</td><td>Continua</td><td>Tiempo total en páginas informativas</td></tr>
+              <tr><td><code>paginas_producto</code> (ProductRelated)</td><td>Entero</td><td>Páginas de producto visitadas</td></tr>
+              <tr><td><code>duracion_producto</code> (ProductRelated_Duration)</td><td>Continua</td><td>Tiempo total en páginas de producto</td></tr>
+              <tr><td><code>tasa_rebote</code> (BounceRates)</td><td>Continua</td><td>Promedio de las páginas de la sesión por las que el visitante entró y salió sin hacer nada más (Google Analytics)</td></tr>
+              <tr><td><code>tasa_salida</code> (ExitRates)</td><td>Continua</td><td>Promedio de las páginas de la sesión que fueron la última de una visita (Google Analytics)</td></tr>
+              <tr><td><code>valor_pagina</code> (PageValues)</td><td>Continua</td><td>Valor promedio de las páginas vistas antes de completar una compra (Google Analytics)</td></tr>
+              <tr><td><code>dia_especial</code> (SpecialDay)</td><td>Continua (0 a 1)</td><td>Cercanía de la visita a una fecha especial (San Valentín, Día de la Madre); 1 es el día máximo</td></tr>
+              <tr><td><code>mes</code> (Month)</td><td>Categórica</td><td>Mes de la visita</td></tr>
+              <tr><td><code>sistema_operativo</code> (OperatingSystems)</td><td>Código</td><td>Sistema operativo del visitante</td></tr>
+              <tr><td><code>navegador</code> (Browser)</td><td>Código</td><td>Navegador del visitante</td></tr>
+              <tr><td><code>region</code> (Region)</td><td>Código</td><td>Región del visitante</td></tr>
+              <tr><td><code>tipo_trafico</code> (TrafficType)</td><td>Código</td><td>Fuente de la que llegó el visitante</td></tr>
+              <tr><td><code>tipo_visitante</code> (VisitorType)</td><td>Categórica</td><td>Visitante nuevo, recurrente u otro</td></tr>
+              <tr><td><code>fin_de_semana</code> (Weekend)</td><td>Binaria</td><td>Si la visita fue en fin de semana</td></tr>
+              <tr><td><code>compra</code> (Revenue)</td><td>Binaria</td><td><strong>Etiqueta:</strong> si la sesión terminó en compra</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:14px 0 0;color:var(--suave);font-size:.9rem">UCI no publica la unidad de las duraciones, y los códigos de sistema operativo, navegador, región y tráfico están anonimizados, sin diccionario público. Por eso se tratan como categorías sin significado propio.</p>
+      </div>
+    </details>
+
+    <h3 class="reveal" style="margin:36px 0 16px">Lo que muestran los datos</h3>
+    <figure class="reveal">
+      <img src="eda.png" alt="Tres gráficos: balance de clases (84,5 % no compra), tasa de compra por mes y distribución de valor_pagina según compra" width="1890" height="546" loading="lazy">
+    </figure>
+    <ul class="lista reveal">
+      <li><strong><code>valor_pagina</code> es la señal más fuerte:</strong> con valor 0 compra el 3,9 % de las sesiones; con valor mayor que 0, el 56,3 %.</li>
+      <li><strong>Estacionalidad:</strong> noviembre tiene 25,4 % de compra y febrero 1,6 %.</li>
+      <li><strong>Visitantes nuevos</strong> compran más (24,9 %) que los recurrentes (13,9 %).</li>
+    </ul>
+
+    <div class="calidad reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><strong>Control de calidad</strong><p>Se verificó que los datos contienen la información necesaria para tomar la decisión: cada sesión tiene su comportamiento de navegación y la etiqueta real de compra, y una regresión logística sin ajuste ya detecta entre 38 % y 76 % de las compras (según se balancee o no), lo que indica que el criterio de éxito es alcanzable.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FASE 2 ============ -->
+<section class="fase" id="preparacion">
+  <div class="contenedor">
+    <div class="cabecera reveal">
+      <div class="num"><b>2</b> Fase 2 · Preparación de los datos</div>
+      <h2>Preparación de los datos</h2>
+      <p>Los modelos solo entienden números y se confunden con escalas muy distintas. Estas siete transformaciones dejan los datos listos, cada una con su razón.</p>
+    </div>
+
+    <ol class="pasos">
+      <li class="reveal"><div><b>Traducción al español</b><span>De nombres de columnas y de valores (meses, tipo de visitante). Facilita leer el análisis y el formulario; no cambia ningún dato.</span></div></li>
+      <li class="reveal"><div><b>Eliminar 125 filas duplicadas (12.330 → 12.205)</b><span>Una fila repetida podría caer en entrenamiento y en prueba a la vez, y hacer que la métrica parezca mejor de lo que es.</span></div></li>
+      <li class="reveal"><div><b>Datos faltantes: no requieren tratamiento</b><span>El conjunto no tiene valores faltantes (verificado).</span></div></li>
+      <li class="reveal"><div><b><code>fin_de_semana</code> y <code>compra</code> a 0/1</b><span>Los modelos trabajan con números.</span></div></li>
+      <li class="reveal"><div><b>Codificación one-hot de <code>mes</code>, <code>tipo_visitante</code>, <code>sistema_operativo</code>, <code>navegador</code>, <code>region</code> y <code>tipo_trafico</code></b><span>Son categorías, no cantidades: el navegador 8 no es «mayor» que el 2. One-hot evita inventar un orden.</span></div></li>
+      <li class="reveal"><div><b>Escalado estándar de las 11 variables numéricas</b><span>Las duraciones llegan a decenas de miles y las tasas a 0,2; sin escalar, las duraciones dominarían en modelos sensibles a la escala.</span></div></li>
+      <li class="reveal"><div><b>División 80 % entrenamiento / 20 % prueba, estratificada (<code>random_state=42</code>)</b><span>La prueba nunca se usa para entrenar, y ambos grupos conservan la proporción de compras (15,6 %).</span></div></li>
+    </ol>
+
+    <div class="rejilla r2">
+      <div class="tarjeta dato reveal"><b>9.764</b><span>filas de entrenamiento · 15,6 % de compra</span></div>
+      <div class="tarjeta dato reveal" style="--d:.1s"><b>2.441</b><span>filas de prueba · 15,6 % de compra</span></div>
+    </div>
+    <p class="reveal" style="color:var(--suave)">Tras la codificación, las 17 variables de entrada se convierten en 73 columnas numéricas. El escalado y la codificación se <strong>ajustan únicamente con el conjunto de entrenamiento</strong> y luego se aplican a la prueba, para que no se filtre información de la prueba al entrenamiento.</p>
+
+    <div class="calidad reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><strong>Control de calidad</strong><p>Comprobaciones automáticas confirman que no quedan datos faltantes, que <code>compra</code> (lo que se quiere predecir) no se usa como entrada, que ninguna fila aparece a la vez en entrenamiento y en prueba, y que la transformación no produce valores vacíos.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FASE 3 ============ -->
+<section class="fase" id="modelo">
+  <div class="contenedor">
+    <div class="cabecera reveal">
+      <div class="num"><b>3</b> Fase 3 · Modelado</div>
+      <h2>Modelo: un árbol de decisión</h2>
+      <p>Un árbol clasifica una sesión con una cadena de preguntas de sí o no («¿el valor de página es mayor que X?») hasta llegar a una hoja que indica la probabilidad de compra.</p>
+    </div>
+
+    <div class="rejilla r3">
+      <div class="tarjeta reveal"><h3>Es el problema correcto</h3><p style="margin:0">Clasificación supervisada con etiqueta conocida (<code>compra</code>); el árbol maneja bien variables numéricas y categóricas mezcladas.</p></div>
+      <div class="tarjeta reveal" style="--d:.1s"><h3>Se puede explicar</h3><p style="margin:0">Quien decide puede ver por qué una sesión recibe una probabilidad alta. Para una recomendación comercial, eso importa más que una décima de precisión.</p></div>
+      <div class="tarjeta reveal" style="--d:.2s"><h3>Es liviano</h3><p style="margin:0">Con 16 hojas se ejecuta directamente en el navegador, sin servidor. Rinde igual que modelos más complejos.</p></div>
+    </div>
+
+    <h3 class="reveal" style="margin:36px 0 8px">Cómo se eligió</h3>
+    <p class="reveal" style="color:var(--suave)">Tres algoritmos, comparados con validación cruzada de 5 pliegues <strong>solo sobre el entrenamiento</strong>. La última columna es el criterio de éxito en la validación: el recall máximo manteniendo precisión ≥ 50 %.</p>
+    <div class="tabla-wrap reveal">
+      <table>
+        <thead><tr><th>Algoritmo</th><th>Variables</th><th>AUC</th><th>Recall con precisión ≥ 50 %</th></tr></thead>
+        <tbody>
+          <tr><td>Regresión logística</td><td>17</td><td>0,899</td><td>0,760</td></tr>
+          <tr><td>Árbol de decisión</td><td>17</td><td>0,919</td><td>0,836</td></tr>
+          <tr><td>Bosque aleatorio</td><td>17</td><td>0,917</td><td>0,856</td></tr>
+          <tr><td>Regresión logística</td><td>9</td><td>0,900</td><td>0,763</td></tr>
+          <tr class="elegido"><td>Árbol de decisión ✓</td><td>9</td><td>0,920</td><td>0,852</td></tr>
+          <tr><td>Bosque aleatorio</td><td>9</td><td>0,930</td><td>0,863</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="lista reveal">
+      <li>Con <strong>9 variables</strong> se rinde igual o mejor que con 17: se usan solo 9, y el formulario del sitio queda más simple.</li>
+      <li>El bosque aleatorio supera al árbol por 0,011 de recall, una diferencia menor que el ruido de la validación cruzada que no compensa un modelo de 200 árboles imposible de explicar.</li>
+      <li>La regresión logística es la más débil, probablemente porque la relación entre las variables y la compra no es lineal (explicación probable, no comprobada).</li>
+    </ul>
+
+    <div class="rejilla r2">
+      <div class="tarjeta reveal">
+        <h3>Variables de entrada (9)</h3>
+        <p style="margin:0"><code>valor_pagina</code>, <code>paginas_producto</code>, <code>duracion_producto</code>, <code>paginas_admin</code>, <code>tasa_rebote</code>, <code>tasa_salida</code>, <code>mes</code>, <code>tipo_visitante</code>, <code>fin_de_semana</code>.</p>
+        <p style="margin:12px 0 0;color:var(--suave);font-size:.92rem">Se descartaron las otras 8. Al quitarlas en conjunto el rendimiento no empeoró; no se probó su efecto una por una.</p>
+      </div>
+      <div class="tarjeta reveal" style="--d:.1s">
+        <h3>Parámetros principales</h3>
+        <div class="tabla-wrap" style="margin:0">
+          <table>
+            <tbody>
+              <tr><td><code>max_depth</code></td><td>4 · máximo de 4 preguntas seguidas</td></tr>
+              <tr><td><code>min_samples_leaf</code></td><td>50 · cada hoja agrupa al menos 50 sesiones</td></tr>
+              <tr><td><code>random_state</code></td><td>42 · semilla fija</td></tr>
+              <tr><td><code>class_weight</code></td><td>ninguno · probabilidades reales</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="reveal" style="color:var(--suave)">Se probaron profundidades de 3 a 8 y hojas mínimas de 10, 20 y 50, y se eligió el árbol <strong>más simple cuyo rendimiento quedó a menos de 0,015 de la mejor opción</strong>: la mejor tenía 48 hojas, pero con profundidad 4 se obtiene casi lo mismo. Sin <code>class_weight</code> las probabilidades reflejan proporciones reales de compra, sin inflar la clase minoritaria.</p>
+
+    <details class="reveal">
+      <summary>Ver el árbol completo, pregunta por pregunta</summary>
+      <div class="interior"><ul class="arbol" id="arbol" aria-label="Árbol de decisión"></ul></div>
+    </details>
+
+    <div class="calidad reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><strong>Control de calidad</strong><p>Se fijó la semilla aleatoria (<code>random_state=42</code>) y se comprobó que reentrenar produce exactamente las mismas probabilidades. La elección del algoritmo y de los parámetros usó solo validación cruzada dentro del entrenamiento: la prueba no se tocó.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FASE 4 ============ -->
+<section class="fase" id="evaluacion">
+  <div class="contenedor">
+    <div class="cabecera reveal">
+      <div class="num"><b>4</b> Fase 4 · Evaluación</div>
+      <h2>Evaluación</h2>
+      <p>El modelo se midió con <strong>2.441 sesiones que no se usaron para entrenar ni para elegir el algoritmo</strong> (382 terminaron en compra).</p>
+    </div>
+
+    <div class="veredicto reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+      <div><b>El criterio de éxito se cumple</b>Se pedía recall ≥ 70 % y precisión ≥ 50 %; se obtuvo 75,7 % y 60,0 %. El límite inferior del intervalo de recall (71,4 %) también supera el 70 %, aunque con poco margen.</div>
+    </div>
+
+    <div class="rejilla r4">
+      <div class="tarjeta dato reveal"><b>75,7 %</b><span>Recall (métrica principal)<br>IC 95 %: 71,4 a 80,0</span></div>
+      <div class="tarjeta dato reveal" style="--d:.08s"><b>60,0 %</b><span>Precisión<br>IC 95 %: 55,9 a 64,5</span></div>
+      <div class="tarjeta dato reveal" style="--d:.16s"><b>0,922</b><span>AUC</span></div>
+      <div class="tarjeta dato reveal" style="--d:.24s"><b>0,669</b><span>F1</span></div>
+    </div>
+    <p class="reveal" style="color:var(--suave);font-size:.94rem">Los intervalos salen de repetir 1.000 veces el cálculo con muestras al azar de la prueba (bootstrap): indican cuánto podría variar el resultado con otras sesiones.</p>
+
+    <figure class="reveal">
+      <img src="evaluacion.png" alt="Matriz de confusión: 1866 verdaderos negativos, 193 falsos positivos, 93 falsos negativos y 289 verdaderos positivos. Curva de precisión contra recall con el umbral elegido sobre los límites del criterio" width="1430" height="546" loading="lazy">
+      <figcaption>De 382 compras reales el modelo detectó 289 y dejó pasar 93; de 2.059 sesiones sin compra marcó 193 como «probable compra».</figcaption>
+    </figure>
+
+    <h3 class="reveal" style="margin:32px 0 8px">Umbrales de decisión</h3>
+    <p class="reveal" style="color:var(--suave)">Se fijaron con validación cruzada dentro del entrenamiento, sin mirar la prueba. <strong>0,27</strong> es el umbral de compra que deja más holgura simultánea sobre recall y precisión; <strong>0,71</strong> es la probabilidad desde la cual al menos el 80 % compraba.</p>
+    <div class="tabla-wrap reveal">
+      <table>
+        <thead><tr><th>Banda</th><th>Probabilidad</th><th>Sesiones en la prueba</th><th>Compraron realmente</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pastilla baja">Baja</span></td><td>&lt; 0,27</td><td>1.959</td><td>4,7 %</td></tr>
+          <tr><td><span class="pastilla media">Media</span></td><td>0,27 a 0,71</td><td>295</td><td>48,1 %</td></tr>
+          <tr><td><span class="pastilla alta">Alta</span></td><td>≥ 0,71</td><td>187</td><td>78,6 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal">Las bandas separan bien: la tasa real de compra sube de 4,7 % a 48,1 % y a 78,6 %. El cupón se concentra en las 295 sesiones realmente indecisas.</p>
+
+    <h3 class="reveal" style="margin:28px 0 8px">Limitaciones</h3>
+    <ul class="lista reveal">
+      <li>La prueba tiene solo 382 compras, por eso los intervalos son amplios.</li>
+      <li>El modelo no vio enero ni abril, y no se evaluó con datos de otro año.</li>
+      <li>El 24 % de las compras (93 de 382) no se detecta, y 4 de cada 10 sesiones marcadas como «probable compra» no compran.</li>
+    </ul>
+
+    <div class="calidad reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><strong>Control de calidad</strong><p>El modelo se evaluó con datos que no se usaron en el entrenamiento ni en la elección del algoritmo y sus parámetros. Los umbrales se fijaron con validación cruzada del entrenamiento, de modo que la prueba se usó una sola vez para medir.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FASE 5 ============ -->
+<section class="fase" id="probar">
+  <div class="contenedor">
+    <div class="cabecera reveal">
+      <div class="num"><b>5</b> Fase 5 · Despliegue</div>
+      <h2>Probar el modelo</h2>
+      <p>Ingresa los datos de una sesión y el modelo entrenado responderá con su probabilidad de compra y la acción recomendada.</p>
+    </div>
+    <div class="casos reveal" role="group" aria-label="Casos de prueba">
+      <span class="casos-et">Casos de prueba</span>
+      <button type="button" class="caso" data-caso="0">Caso 1 · Sin páginas de valor</button>
+      <button type="button" class="caso" data-caso="1">Caso 2 · Visitante indeciso</button>
+      <button type="button" class="caso" data-caso="2">Caso 3 · Alta intención</button>
+    </div>
+    <div class="caso-info" id="casoInfo" aria-live="polite"></div>
+
+    <div class="probar-grid">
+      <form class="tarjeta reveal" id="formulario" novalidate>
+        <h3><span class="paso">1</span> Datos de la sesión</h3>
+
+        <div class="campo">
+          <label for="valor_pagina">Valor de página</label>
+          <div class="chips" role="group" aria-label="Ejemplos de valor de página">
+            <button type="button" data-v="0">Ninguna</button>
+            <button type="button" data-v="7">Algunas</button>
+            <button type="button" data-v="17">Varias</button>
+            <button type="button" data-v="60">Muchas</button>
+          </div>
+          <input id="valor_pagina" name="valor_pagina" type="number" inputmode="decimal" min="0" max="400" step="any" value="0">
+          <small>Cuánto «vale» lo que vio el visitante: mide si las páginas que visitó son de las que visitan quienes terminan comprando. Elige un ejemplo (ninguna, algunas, varias o muchas páginas de ese tipo) o escribe el valor exacto.</small>
+          <em class="error" aria-live="polite"></em>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="paginas_producto">Páginas de producto vistas</label>
+            <input id="paginas_producto" name="paginas_producto" type="number" inputmode="numeric" min="0" max="800" step="1" value="18">
+            <small>Una sesión típica ve unas 18.</small>
+            <em class="error" aria-live="polite"></em>
+          </div>
+          <div class="campo">
+            <label for="duracion_producto">Tiempo en páginas de producto</label>
+            <input id="duracion_producto" name="duracion_producto" type="number" inputmode="decimal" min="0" max="70000" step="any" value="600">
+            <small>En la unidad del dataset (probablemente segundos).</small>
+            <em class="error" aria-live="polite"></em>
+          </div>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="paginas_admin">Páginas administrativas vistas</label>
+            <input id="paginas_admin" name="paginas_admin" type="number" inputmode="numeric" min="0" max="30" step="1" value="1">
+            <small>Cuenta, perfil, pedidos.</small>
+            <em class="error" aria-live="polite"></em>
+          </div>
+          <div class="campo">
+            <label for="tipo_visitante">Tipo de visitante</label>
+            <select id="tipo_visitante" name="tipo_visitante">
+              <option value="recurrente">Recurrente</option>
+              <option value="nuevo">Nuevo</option>
+              <option value="otro">Otro</option>
+            </select>
+            <small>Si ya había visitado la tienda.</small>
+          </div>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="tasa_rebote">Tasa de rebote (%)</label>
+            <input id="tasa_rebote" name="tasa_rebote" type="number" inputmode="decimal" min="0" max="20" step="any" value="0.3">
+            <small>De 0 a 20. Páginas por las que entró y salió sin hacer nada más.</small>
+            <em class="error" aria-live="polite"></em>
+          </div>
+          <div class="campo">
+            <label for="tasa_salida">Tasa de salida (%)</label>
+            <input id="tasa_salida" name="tasa_salida" type="number" inputmode="decimal" min="0" max="20" step="any" value="2.5">
+            <small>De 0 a 20. Páginas que fueron la última de una visita.</small>
+            <em class="error" aria-live="polite"></em>
+          </div>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="mes">Mes de la visita</label>
+            <select id="mes" name="mes">
+              <option value="febrero">Febrero</option><option value="marzo">Marzo</option><option value="mayo" selected>Mayo</option>
+              <option value="junio">Junio</option><option value="julio">Julio</option><option value="agosto">Agosto</option>
+              <option value="septiembre">Septiembre</option><option value="octubre">Octubre</option><option value="noviembre">Noviembre</option>
+              <option value="diciembre">Diciembre</option>
+            </select>
+            <small>El modelo no vio enero ni abril.</small>
+          </div>
+          <div class="campo">
+            <span class="et">Día</span>
+            <label class="interruptor"><input type="checkbox" id="fin_de_semana" name="fin_de_semana"><span class="pista"></span>La visita fue en fin de semana</label>
+          </div>
+        </div>
+
+        <button class="boton" type="submit">Calcular <span class="flecha">→</span></button>
+      </form>
+
+      <div class="resultado-col">
+        <div class="tarjeta reveal" id="respuesta" style="--d:.1s">
+          <h3><span class="paso">2</span> Respuesta del modelo</h3>
+          <div class="vacio" id="vacio">Elige un caso de prueba o completa el formulario y pulsa <strong>Calcular</strong>.</div>
+          <div class="salida" id="salida" hidden>
+            <div class="prob"><b id="probNum">0 %</b><span>probabilidad de compra</span></div>
+            <div class="escala" aria-hidden="true">
+              <div class="zonas"><i class="z-baja"></i><i class="z-media"></i><i class="z-alta"></i></div>
+              <div class="pin" id="pin"></div>
+              <div class="marcas"><span>0</span><span id="mCompra">27</span><span id="mAlta">71</span><span>100</span></div>
+            </div>
+            <p class="banda-txt"><span class="pastilla" id="bandaPastilla">Alta</span> <span id="bandaTxt"></span></p>
+          </div>
+        </div>
+
+        <div class="tarjeta reco" id="reco" style="--d:.2s" hidden>
+          <h3><span class="paso">3</span> Recomendación</h3>
+          <p class="reco-titulo" id="recoTitulo"></p>
+          <p id="recoTxt"></p>
+        </div>
+      </div>
+    </div>
+
+    <details class="reveal" id="detCamino" hidden style="margin-top:20px">
+      <summary>¿Cómo llegó el modelo a esta respuesta?</summary>
+      <div class="interior"><ol class="camino" id="camino"></ol></div>
+    </details>
+
+    <div class="calidad reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><strong>Control de calidad</strong><p>El árbol exportado se ejecuta en el navegador y se comparó contra el modelo de Python con las 12.205 sesiones del conjunto de datos: las probabilidades coinciden en todas (diferencia máxima 0,00005, por el redondeo a 4 decimales). Los tres casos de prueba son sesiones reales del conjunto de prueba y dan en el sitio la misma probabilidad que en el entrenamiento.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FASE 6 ============ -->
+<section class="fase" id="monitoreo">
+  <div class="contenedor">
+    <div class="cabecera reveal">
+      <div class="num"><b>6</b> Fase 6 · Monitoreo y mantenimiento</div>
+      <h2>Monitoreo</h2>
+      <p>Qué podría cambiar en los datos con el tiempo, qué señal indicaría la necesidad de reentrenar y qué riesgo ético existe.</p>
+    </div>
+    <ol class="ciclo reveal" aria-label="Ciclo de mantenimiento">
+      <li><b>Registrar</b><span>cada sesión: probabilidad, acción mostrada y si compró</span></li>
+      <li><b>Medir</b><span>el recall de cada mes</span></li>
+      <li><b>Comparar</b><span>contra el umbral de reentrenamiento</span></li>
+      <li><b>Reentrenar</b><span>repetir las fases 2 a 4 con datos nuevos</span></li>
+      <li><b>Publicar</b><span>solo si cumple el criterio de éxito</span></li>
+    </ol>
+
+    <div class="rejilla r3">
+      <div class="tarjeta reveal">
+        <h3><span class="paso">1</span> Qué podría cambiar</h3>
+        <ul class="lista" style="margin:0">
+          <li><strong>La temporada.</strong> El modelo no vio enero ni abril, y noviembre concentra la mayoría de las compras. Un mes nuevo se comportará distinto.</li>
+          <li><strong>El comportamiento de los visitantes:</strong> campañas, precios, un cambio de diseño en la tienda o más tráfico desde el celular alteran cómo se navega.</li>
+          <li><strong>El significado de <code>valor_pagina</code>.</strong> Lo calcula Google Analytics; si cambia la estructura del sitio, la misma cifra deja de significar lo mismo.</li>
+        </ul>
+      </div>
+      <div class="tarjeta reveal" style="--d:.1s">
+        <h3><span class="paso">2</span> Señal para reentrenar</h3>
+        <p><strong>Indicador:</strong> recall mensual, es decir, el porcentaje de las compras de ese mes que el modelo habría marcado como «probable compra».</p>
+        <p style="margin:0"><strong>Se reentrena si</strong> el recall mensual queda <strong>bajo 70 %</strong> (el criterio de éxito) <strong>dos meses seguidos</strong>, o bajo <strong>63 %</strong> en un solo mes.</p>
+      </div>
+      <div class="tarjeta reveal" style="--d:.2s">
+        <h3><span class="paso">3</span> Riesgo ético o de mal uso</h3>
+        <ul class="lista" style="margin:0">
+          <li><strong>Usarlo para cobrar más.</strong> Esta probabilidad sirve para decidir a quién dar un incentivo, no para subir el precio a quien «seguro compra».</li>
+          <li><strong>Tratarlo como certeza.</strong> 4 de cada 10 sesiones marcadas como «probable compra» no compran.</li>
+          <li><strong>Privacidad.</strong> Se basa en rastrear la navegación; requiere el consentimiento del visitante.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="reveal" style="margin:36px 0 8px">Por qué la regla pide dos meses</h3>
+    <p class="reveal" style="color:var(--suave)">Un solo mes es un indicador ruidoso. Esta tabla aplica el indicador a las sesiones de prueba, agrupadas por mes: el recall cambia mucho de un mes a otro y el margen de error (95 %) es grande, simplemente porque cada mes tiene pocas compras.</p>
+    <div class="tabla-wrap reveal">
+      <table>
+        <thead><tr><th>Mes</th><th>Sesiones</th><th>Compras</th><th>Recall</th><th>Margen de error (±)</th></tr></thead>
+        <tbody>
+          <tr><td>Marzo</td><td>360</td><td>33</td><td>90,9 %</td><td>9,8</td></tr>
+          <tr><td>Mayo</td><td>655</td><td>79</td><td>77,2 %</td><td>9,2</td></tr>
+          <tr><td>Junio</td><td>60</td><td>6</td><td>50,0 %</td><td>40,0</td></tr>
+          <tr><td>Julio</td><td>79</td><td>15</td><td>66,7 %</td><td>23,9</td></tr>
+          <tr><td>Agosto</td><td>73</td><td>14</td><td>64,3 %</td><td>25,1</td></tr>
+          <tr><td>Septiembre</td><td>94</td><td>19</td><td>68,4 %</td><td>20,9</td></tr>
+          <tr><td>Octubre</td><td>116</td><td>18</td><td>83,3 %</td><td>17,2</td></tr>
+          <tr><td>Noviembre</td><td>624</td><td>161</td><td>75,8 %</td><td>6,6</td></tr>
+          <tr><td>Diciembre</td><td>343</td><td>37</td><td>70,3 %</td><td>14,7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal" style="color:var(--suave);font-size:.94rem">Febrero no aparece: no tuvo compras en la prueba. Junio a septiembre quedan bajo 70 %, pero con solo 6 a 19 compras por mes: no son evidencia de que el modelo falle, y por eso la regla está pensada para meses con muchas más compras. El umbral de 63 % sale de restar a 70 % un margen de error típico de unos 7 puntos, el de un mes con unas 160 compras (como noviembre). Una tienda con menos compras mensuales debería medir el recall por trimestre.</p>
+
+    <div class="rejilla r2">
+      <div class="tarjeta reveal">
+        <h3>Alerta temprana</h3>
+        <p style="margin:0">No requiere saber si compraron: vigilar qué proporción de las sesiones tiene <code>valor_pagina</code> mayor que 0. En el entrenamiento fue <strong>22,4 %</strong>. Si se aleja más de 10 puntos de esa cifra, conviene revisar los datos aunque el recall aún no haya bajado (umbral propuesto, no calibrado).</p>
+      </div>
+      <div class="tarjeta reveal" style="--d:.1s">
+        <h3>Un detalle para medir bien</h3>
+        <p style="margin:0">Quienes reciben un cupón compran más por el cupón mismo, lo que distorsiona el recall. Conviene reservar un pequeño <strong>grupo de control</strong> (por ejemplo, 5 % de las sesiones) sin ninguna oferta, y medir el indicador con él.</p>
+      </div>
+    </div>
+
+    <div class="calidad reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><strong>Control de calidad</strong><p>Se definió el indicador que se vigilaría (recall mensual) y el valor a partir del cual se reentrenaría (bajo 70 % dos meses seguidos, o bajo 63 % en un mes). La regla está programada en <code>src/07_monitoreo.py</code> y se comprobó con casos conocidos: un mes flojo aislado no dispara el reentrenamiento, y dos meses seguidos o una caída fuerte sí.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><strong>Intención de compra en línea</strong> · Tecnologías Emergentes I · Proyecto final con CRISP-ML(Q)</p>
+  <p>Rassiel Poma Baqueata · Jeysi Mishel Sinani Quispe</p>
+  <p>Datos: <a href="https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset" target="_blank" rel="noopener">UCI Machine Learning Repository</a></p>
+</footer>
+
+<script src="modelo.js"></script>
+<script src="predictor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

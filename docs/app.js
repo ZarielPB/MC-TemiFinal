@@ -1,0 +1,196 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const M = window.MODELO;
+
+  /* entrada suave de los bloques al hacer scroll */
+  const entrada = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("visto"); entrada.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  $$(".reveal").forEach((el) => entrada.observe(el));
+
+  /* cifras que cuentan hasta su valor; el texto final es el exacto (data-final) */
+  const contar = (el) => {
+    const fin = +el.dataset.count, dec = +(el.dataset.dec || 0), dur = 1400, t0 = performance.now();
+    const paso = (t) => {
+      const k = Math.min((t - t0) / dur, 1), v = fin * (1 - Math.pow(1 - k, 3));
+      el.textContent = k < 1
+        ? v.toLocaleString("es-BO", { minimumFractionDigits: dec, maximumFractionDigits: dec })
+        : el.dataset.final;
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  };
+  if (!sinMovimiento) {
+    const kp = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { contar(e.target); kp.unobserve(e.target); }
+    }), { threshold: 0.6 });
+    $$("[data-count]").forEach((el) => kp.observe(el));
+  }
+
+  /* barra superior: sombra, progreso de lectura y seccion activa */
+  const barra = $("#barra"), progreso = $("#progreso");
+  const alScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    barra.classList.toggle("sombra", scrollY > 8);
+    progreso.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener("scroll", alScroll, { passive: true });
+  alScroll();
+
+  const enlaces = $$(".nav a");
+  const activa = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    enlaces.forEach((a) => a.classList.toggle("activo", a.getAttribute("href") === "#" + e.target.id));
+    const a = $(".nav a.activo");
+    if (a) a.scrollIntoView({ inline: "center", block: "nearest" });
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  $$("main > section").forEach((s) => activa.observe(s));
+
+  /* lenguaje cotidiano para las preguntas del arbol (se usa en el arbol y en el recorrido) */
+  const ETQ = {
+    valor_pagina: "El valor de página", paginas_producto: "Las páginas de producto vistas|son",
+    duracion_producto: "El tiempo en páginas de producto", paginas_admin: "Las páginas administrativas vistas|son",
+    tasa_rebote: "La tasa de rebote", tasa_salida: "La tasa de salida", fin_de_semana: "La visita en fin de semana",
+    mes: "El mes", tipo_visitante: "El tipo de visitante",
+  };
+  const num = (x) => x.toLocaleString("es-BO", { maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 });
+  const num2 = (x, f) => (f.startsWith("tasa_") ? num(x * 100) + " %" : num(x));
+  const pct = (p) => Math.round(p * 100) + " %";
+
+  const pregunta = (n) => {
+    if (n.f === "fin_de_semana") return "¿La visita fue entre semana?";
+    const [t, v = "es"] = ETQ[n.f].split("|");
+    return n.k === "num"
+      ? `¿${t} ${v} ${v === "son" ? "menores o iguales" : "menor o igual"} que ${num2(n.c, n.f)}?`
+      : `¿${t} no ${v} «${n.c}»?`;
+  };
+
+  const nodo = (i) => {
+    const n = M.nodos[i];
+    if (n.p !== undefined) {
+      const b = window.banda(n.p);
+      return `<span class="hoja ${b}">${pct(n.p)} de compra · ${b}</span>`;
+    }
+    return `<span class="preg">${pregunta(n)}</span><ul><li><b class="si">Sí</b>${nodo(n.i)}</li><li><b class="no">No</b>${nodo(n.d)}</li></ul>`;
+  };
+  const arbol = $("#arbol");
+  if (arbol && M) arbol.innerHTML = `<li>${nodo(0)}</li>`;
+
+  /* ---------- Probar el modelo ---------- */
+  const form = $("#formulario");
+  if (!form || !M) return;
+
+  // Tasas en el formulario van en %, el modelo las usa como proporcion (0 a 0,2).
+  const LIMITES = {
+    valor_pagina: [0, 400], paginas_producto: [0, 800, true], duracion_producto: [0, 70000],
+    paginas_admin: [0, 30, true], tasa_rebote: [0, 20], tasa_salida: [0, 20],
+  };
+  const NOMBRES = {
+    valor_pagina: "El valor de página", paginas_producto: "Las páginas de producto", duracion_producto: "El tiempo",
+    paginas_admin: "Las páginas administrativas", tasa_rebote: "La tasa de rebote", tasa_salida: "La tasa de salida",
+  };
+  // Tasa real de compra por banda en las 2.441 sesiones de prueba (fase 4).
+  const TASA_BANDA = { baja: "4,7", media: "48,1", alta: "78,6" };
+  const RECO = {
+    alta: ["No ofrezcas descuento: facilita el pago",
+      "Es muy probable que esta persona compre de todos modos. Regalar un cupón sería dinero perdido: muestra el botón de finalizar compra y medios de pago rápidos."],
+    media: ["Muestra un cupón o envío gratis ahora",
+      "Esta persona está indecisa: es el caso donde un incentivo puede inclinar la balanza. Ofrece un cupón de descuento o envío gratis durante la sesión."],
+    baja: ["No inviertas en ofertas: pide su correo",
+      "Es poco probable que compre en esta visita. No gastes descuentos; invita a dejar su correo para recordarle los productos después (remarketing)."],
+  };
+  const CASOS = [
+    { valores: { valor_pagina: 0, paginas_producto: 15, duracion_producto: 383.458, paginas_admin: 0, tasa_rebote: 0, tasa_salida: 2.9, mes: "diciembre", tipo_visitante: "recurrente", fin_de_semana: false },
+      real: "no compró",
+      txt: "Visitó 15 páginas de producto, pero ninguna de las que suelen visitar quienes compran (valor de página 0). Es la señal más fuerte del modelo: en los datos, las sesiones con valor 0 compran apenas el 3,9 %." },
+    { valores: { valor_pagina: 14.624, paginas_producto: 61, duracion_producto: 1740.053, paginas_admin: 5, tasa_rebote: 0.7, tasa_salida: 2.4, mes: "noviembre", tipo_visitante: "recurrente", fin_de_semana: true },
+      real: "no compró",
+      txt: "Valor de página moderado (14,6), algo de rebote (0,7 %) y una visita en noviembre, el mes de más compras. Las señales se contradicen y el modelo da casi una moneda al aire; justo ahí un cupón puede cambiar el resultado." },
+    { valores: { valor_pagina: 33.8, paginas_producto: 16, duracion_producto: 1331.75, paginas_admin: 1, tasa_rebote: 0, tasa_salida: 1.2, mes: "marzo", tipo_visitante: "nuevo", fin_de_semana: false },
+      real: "sí compró",
+      txt: "Valor de página alto (33,8) y cero rebote: señales claras de intención de compra. No hace falta incentivarla." },
+  ];
+
+  const campos = (n) => form.elements[n];
+  const poner = (v) => {
+    Object.entries(v).forEach(([k, x]) => { const c = campos(k); if (c.type === "checkbox") c.checked = x; else c.value = x; });
+  };
+
+  const leer = () => {
+    const e = {}; let ok = true;
+    form.querySelectorAll(".error").forEach((m) => (m.textContent = ""));
+    Object.entries(LIMITES).forEach(([k, [min, max, entero]]) => {
+      const c = campos(k), x = c.value.trim() === "" ? NaN : Number(c.value);
+      const msg = Number.isNaN(x) ? "Escribe un número."
+        : x < min || x > max ? `${NOMBRES[k]} debe estar entre ${min} y ${max}.`
+        : entero && !Number.isInteger(x) ? "Debe ser un número entero." : "";
+      c.setAttribute("aria-invalid", msg ? "true" : "false");
+      c.closest(".campo").querySelector(".error").textContent = msg;
+      if (msg) ok = false;
+      e[k] = k.startsWith("tasa_") ? x / 100 : x;
+    });
+    e.mes = campos("mes").value;
+    e.tipo_visitante = campos("tipo_visitante").value;
+    e.fin_de_semana = campos("fin_de_semana").checked ? 1 : 0;
+    return ok ? e : null;
+  };
+
+  let anim;
+  const mostrar = (e) => {
+    const { p, pasos } = window.recorrido(e), b = window.banda(p);
+    $("#vacio").hidden = true; $("#salida").hidden = false; $("#reco").hidden = false; $("#detCamino").hidden = false;
+    $("#respuesta").classList.remove("viejo");
+
+    cancelAnimationFrame(anim);
+    const nEl = $("#probNum"), fin = Math.round(p * 100), t0 = performance.now();
+    const paso = (t) => {
+      const k = sinMovimiento ? 1 : Math.min((t - t0) / 900, 1);
+      nEl.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))) + " %";
+      if (k < 1) anim = requestAnimationFrame(paso);
+    };
+    anim = requestAnimationFrame(paso);
+
+    $("#pin").style.left = p * 100 + "%";
+    $("#mCompra").textContent = Math.round(M.umbrales.compra * 100);
+    $("#mAlta").textContent = Math.round(M.umbrales.alta * 100);
+    const pa = $("#bandaPastilla"); pa.className = "pastilla " + b; pa.textContent = { alta: "Alta", media: "Media", baja: "Baja" }[b];
+    $("#bandaTxt").textContent = `En la prueba, el ${TASA_BANDA[b]} % de las sesiones de esta banda terminó en compra.`;
+
+    const reco = $("#reco"); reco.className = "tarjeta reco " + b;
+    $("#recoTitulo").textContent = RECO[b][0]; $("#recoTxt").textContent = RECO[b][1];
+    reco.classList.remove("pop"); void reco.offsetWidth; reco.classList.add("pop");
+
+    $("#camino").innerHTML = pasos.map(({ nodo: n, izquierda }) => {
+      const dato = n.k === "num" ? num2(e[n.f], n.f) : e[n.f];
+      return `<li><span class="q">${pregunta(n)}</span> <b class="${izquierda ? "si" : "no"}">${izquierda ? "Sí" : "No"}</b> <small>(ingresado: ${dato})</small></li>`;
+    }).join("") + `<li class="fin">Llega a una hoja con <strong>${pct(p)}</strong> de probabilidad de compra.</li>`;
+  };
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    $$(".caso").forEach((c) => c.classList.remove("activo"));
+    $("#casoInfo").innerHTML = "";
+    const e = leer();
+    if (e) mostrar(e);
+  });
+
+  $$(".caso").forEach((btn) => btn.addEventListener("click", () => {
+    const c = CASOS[+btn.dataset.caso];
+    poner(c.valores);
+    const e = leer();
+    marcarViejo();
+    $$(".caso").forEach((x) => x.classList.toggle("activo", x === btn));
+    $("#casoInfo").innerHTML = `<p>${c.txt}</p><small>Es una sesión real del conjunto de prueba; en la realidad <strong>${c.real}</strong>.</small>`;
+    if (e) mostrar(e);
+  }));
+
+  $$(".chips button").forEach((b) => b.addEventListener("click", () => { campos("valor_pagina").value = b.dataset.v; marcarViejo(); }));
+  const marcarViejo = () => {
+    $("#respuesta").classList.add("viejo");
+    $$(".chips button").forEach((b) => b.classList.toggle("activo", b.dataset.v === campos("valor_pagina").value));
+  };
+  form.addEventListener("input", marcarViejo);
+  marcarViejo();
+})();
